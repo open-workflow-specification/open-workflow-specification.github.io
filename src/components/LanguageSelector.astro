@@ -1,0 +1,15 @@
+---
+import { sdks } from '../utils/docs';
+---
+
+<label class="flex items-center gap-2 text-sm">
+	<span>Language</span>
+	<select class="select select-sm w-auto" data-sdk-language-selector>
+		{ sdks.map(sdk => <option value={sdk.id}>{sdk.name}</option>) }
+	</select>
+</label>
+
+<script>
+	import { initializeLanguage } from '../utils/language';
+	initializeLanguage();
+</script>

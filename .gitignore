@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # netlify
 .netlify/
+
+# SDK docs fetched at build time (scripts/fetch-sdk-docs.mjs)
+src/content/docs/

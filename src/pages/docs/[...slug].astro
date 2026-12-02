@@ -1,0 +1,52 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import DocsSidebar from '../../components/DocsSidebar.astro';
+import LanguageSelector from '../../components/LanguageSelector.astro';
+import SdkCode from '../../components/SdkCode.astro';
+import SidebarLayout from '../../layouts/SidebarLayout.astro';
+import { getGuides, getSdkDocs, isSdkPage, TABBED_DOC_TYPES, type DocType } from '../../utils/docs';
+
+type Props = {
+	entry: CollectionEntry<'guides'> | CollectionEntry<'docs'>,
+	tabbed: boolean
+};
+
+export async function getStaticPaths() {
+	// Unified pages: /docs/<type>/<slug>
+	const guides = (await getGuides()).map(entry => ({
+		params: { slug: entry.id },
+		props: {
+			entry,
+			tabbed: TABBED_DOC_TYPES.includes(entry.id.split('/')[0] as DocType)
+		}
+	}));
+	// SDK pages: /docs/<sdk> and /docs/<sdk>/reference/<slug>; tutorial and how-to fragments render inside unified pages
+	const sdkPages = (await getSdkDocs()).filter(isSdkPage).map(entry => ({
+		params: { slug: entry.id },
+		props: {
+			entry,
+			tabbed: false
+		}
+	}));
+	return [...guides, ...sdkPages];
+};
+
+const { entry, tabbed } = Astro.props;
+const { title, description } = entry.data;
+const { Content } = await render(entry);
+---
+
+<SidebarLayout {title} {description}>
+	<DocsSidebar slot="sidebar" />
+	<article>
+		<div class="prose max-w-none">
+			<div class="title">
+				<h1>{title}</h1>
+				<p class="lead">{description}</p>
+				{ tabbed && <div class="not-prose mb-4"><LanguageSelector /></div> }
+				<hr />
+			</div>
+			<Content components={{ SdkCode }} />
+		</div>
+	</article>
+</SidebarLayout>
