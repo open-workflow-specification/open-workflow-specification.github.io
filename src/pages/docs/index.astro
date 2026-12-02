@@ -1,0 +1,54 @@
+---
+import DocsSidebar from '../../components/DocsSidebar.astro';
+import SidebarLayout from '../../layouts/SidebarLayout.astro';
+import { DOC_TYPE_LABELS, DOC_TYPES, getGuides, getSdkDocs, isSdkLanding, sdks } from '../../utils/docs';
+
+const DOC_TYPE_DESCRIPTIONS = {
+	'tutorials': 'Learn by doing: build your first workflows step by step, in the language of your choice.',
+	'how-to': 'Get a specific task done, such as calling an HTTP endpoint or handling errors.',
+	'explanation': 'Understand the concepts behind the specification and how workflows execute.',
+};
+
+const guides = await getGuides();
+const sdkDocs = await getSdkDocs();
+
+const types = DOC_TYPES.map(type => ({
+	type,
+	label: DOC_TYPE_LABELS[type],
+	description: DOC_TYPE_DESCRIPTIONS[type],
+	first: guides.find(entry => entry.id.startsWith(`${type}/`)),
+})).filter(type => type.first);
+
+const sdksWithDocs = sdks.filter(sdk => sdkDocs.some(entry => isSdkLanding(entry, sdk.id)));
+---
+
+<SidebarLayout title="Documentation" description="Tutorials, how-to guides, explanations and SDK reference for the Open Workflow Specification.">
+	<DocsSidebar slot="sidebar" />
+	<div class="prose max-w-none">
+		<h1>Documentation</h1>
+		<p class="lead">
+			Learn the Open Workflow Specification and run workflows with the SDK for your language.
+		</p>
+	</div>
+	<div class="grid gap-4 md:grid-cols-3 mt-8">
+		{
+			types.map(({ label, description, first }) => (
+				<a href={`/docs/${first!.id}/`} class="card bg-base-200 hover:bg-base-300">
+					<div class="card-body">
+						<h2 class="card-title">{label}</h2>
+						<p>{description}</p>
+					</div>
+				</a>
+			))
+		}
+	</div>
+	{
+		sdksWithDocs.length > 0 &&
+			<div class="prose max-w-none mt-8">
+				<h2>SDK reference</h2>
+				<ul>
+					{ sdksWithDocs.map(sdk => <li><a href={`/docs/${sdk.id}/`}>{sdk.name} SDK</a></li>) }
+				</ul>
+			</div>
+	}
+</SidebarLayout>

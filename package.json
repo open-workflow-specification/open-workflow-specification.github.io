@@ -3,7 +3,10 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
+    "fetch-docs": "node scripts/fetch-sdk-docs.mjs",
+    "predev": "npm run fetch-docs",
     "dev": "astro dev",
+    "prebuild": "npm run fetch-docs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"

@@ -1,0 +1,54 @@
+---
+import { contributeUrl, getFragment, sdks, splitSteps } from '../utils/docs';
+
+interface Props {
+	step: string
+}
+const { step } = Astro.props;
+
+// Shared pages live at /docs/<type>/<slug>/, fragments at docs/<sdk>/<type>/<slug>.md
+const [type, slug] = Astro.url.pathname.replace(/^\/docs\//, '').replace(/\/$/, '').split('/');
+
+const tabs = await Promise.all(sdks.map(async sdk => {
+	const fragment = await getFragment(sdk.id, type, slug);
+	const html = fragment?.rendered?.html ? splitSteps(fragment.rendered.html)[step] : undefined;
+	return { sdk, html };
+}));
+const [first] = tabs;
+---
+
+<!-- Only the tab chrome opts out of prose: Typography also strips styles from a .prose nested under .not-prose -->
+<div class="sdk-code my-6" data-sdk-tabs>
+	<div role="tablist" class="tabs tabs-border not-prose">
+		{
+			tabs.map(({ sdk }) => (
+				<button
+					type="button"
+					role="tab"
+					class:list={['tab', { 'tab-active': sdk === first.sdk }]}
+					aria-selected={String(sdk === first.sdk)}
+					data-lang={sdk.id}
+				>
+					{sdk.name}
+				</button>
+			))
+		}
+	</div>
+	{
+		tabs.map(({ sdk, html }) => (
+			<div data-lang={sdk.id} hidden={sdk !== first.sdk}>
+				{
+					html
+						? <div set:html={html} />
+						: <p class="not-prose pt-4 text-sm opacity-80">
+								Not available yet for {sdk.name}.{' '}
+								<a class="link link-primary" href={contributeUrl(sdk)} target="_blank" rel="noopener noreferrer">
+									Contribute this step to the {sdk.name} SDK
+								</a>.
+							</p>
+				}
+			</div>
+		))
+	}
+</div>
+<!-- Tab switching is wired by LanguageSelector, rendered once per unified page -->

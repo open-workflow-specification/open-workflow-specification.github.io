@@ -1,0 +1,77 @@
+---
+import { DOC_TYPE_LABELS, DOC_TYPES, getGuides, getSdkDocs, isSdkLanding, isSdkPage, sdks } from '../utils/docs';
+
+const guides = await getGuides();
+const sdkDocs = (await getSdkDocs()).filter(isSdkPage);
+const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
+
+const typeGroups = DOC_TYPES
+	.map(type => ({
+		type,
+		label: DOC_TYPE_LABELS[type],
+		entries: guides.filter(entry => entry.id.startsWith(`${type}/`)),
+	}))
+	.filter(group => group.entries.length > 0);
+
+const sdkGroups = sdks
+	.map(sdk => ({
+		sdk,
+		hasLanding: sdkDocs.some(entry => isSdkLanding(entry, sdk.id)),
+		references: sdkDocs.filter(entry => entry.id.startsWith(`${sdk.id}/reference/`)),
+	}))
+	.filter(group => group.hasLanding || group.references.length > 0);
+
+const link = (href: string) => ({ href, class: currentPath === href ? 'menu-active' : undefined });
+---
+<div class="bg-base-100 text-base-content min-h-full w-80 p-4 border-r">
+  <a href="/docs/">Docs</a>
+  <ul class="menu w-full">
+    {
+      typeGroups.map(({ label, entries }) =>
+        <li>
+          <h2 class="menu-title">{label}</h2>
+          <ul>
+            {
+              entries.map(entry => (
+                <li>
+                  <a {...link(`/docs/${entry.id}/`)}>{entry.data.title}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </li>
+      )
+    }
+    {
+      sdkGroups.length > 0 &&
+        <li>
+          <h2 class="menu-title">Reference</h2>
+          <ul>
+            {
+              sdkGroups.map(({ sdk, hasLanding, references }) => (
+                <li>
+                  {
+                    hasLanding
+                      ? <a {...link(`/docs/${sdk.id}/`)}>{sdk.name} SDK</a>
+                      : <span>{sdk.name} SDK</span>
+                  }
+                  {
+                    references.length > 0 &&
+                      <ul>
+                        {
+                          references.map(entry => (
+                            <li>
+                              <a {...link(`/docs/${entry.id}/`)}>{entry.data.title}</a>
+                            </li>
+                          ))
+                        }
+                      </ul>
+                  }
+                </li>
+              ))
+            }
+          </ul>
+        </li>
+    }
+  </ul>
+</div>

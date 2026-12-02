@@ -1,0 +1,25 @@
+---
+title: Workflow lifecycle
+description: How a workflow instance moves from pending to completion, and what happens to its data along the way.
+order: 1
+---
+
+A workflow definition describes what should happen. Each time you run it, a runtime creates a **workflow instance**: one execution of that definition, with its own input, state and output.
+
+## Statuses
+
+A workflow instance moves through these statuses:
+
+| Status | Meaning |
+| --- | --- |
+| `pending` | The instance was created but has not started yet. |
+| `running` | The instance is executing its tasks. |
+| `waiting` | The instance is waiting for an event or a timeout before it continues. |
+| `suspended` | The instance was paused and can be resumed. |
+| `cancelled` | The instance was stopped before it completed. |
+| `faulted` | The instance ended because of an unhandled error. |
+| `completed` | The instance ran all its tasks and produced its output. |
+
+## Data flow
+
+The workflow input is validated and transformed, then passed to the first task. Each task receives the output of the previous one, and the output of the last task becomes the workflow output. See the [specification](https://github.com/open-workflow-specification/specification/blob/main/dsl.md) for the full data flow and lifecycle rules.
