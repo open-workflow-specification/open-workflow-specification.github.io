@@ -1,0 +1,55 @@
+---
+title: Getting started
+description: Define your first workflow and run it with an Open Workflow SDK.
+order: 1
+---
+
+In this tutorial, you define a small workflow that calls an HTTP endpoint, then run it from your own code with the SDK of your choice.
+
+## What you build
+
+A workflow is a document that describes a series of tasks. The workflow below has a single task, `getPet`, which calls the Petstore API and returns the pet it finds:
+
+```yaml
+document:
+  dsl: '1.0.3'
+  namespace: default
+  name: get-pet
+  version: '1.0.0'
+do:
+  - getPet:
+      call: http
+      with:
+        method: get
+        endpoint: https://petstore.swagger.io/v2/pet/{petId}
+```
+
+The `document` block identifies the workflow. The `do` block lists its tasks, which run in order. `{petId}` is filled from the workflow input when the task runs.
+
+Save this definition as `get-pet.yaml`.
+
+## Set up your project
+
+Add the SDK to your project.
+
+<SdkCode step="setup" />
+
+## Run the workflow
+
+Load `get-pet.yaml`, start the workflow with `{ "petId": 1 }` as its input, and print the output.
+
+<SdkCode step="run" />
+
+## Check the result
+
+The workflow output is the JSON object returned by the Petstore API, for example:
+
+```json
+{
+  "id": 1,
+  "name": "doggie",
+  "status": "available"
+}
+```
+
+You have defined and run your first workflow. Next, browse the [examples](https://github.com/open-workflow-specification/specification/tree/main/examples) to see the other task types you can use.

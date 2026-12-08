@@ -1,0 +1,8 @@
+[
+  {
+    "id": "java",
+    "name": "Java",
+    "repo": "open-workflow-specification/sdk-java",
+    "ref": "main"
+  }
+]
